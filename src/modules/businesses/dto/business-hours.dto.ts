@@ -1,14 +1,17 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { Type } from 'class-transformer';
 import {
 	IsBoolean,
 	IsDateString,
 	IsInt,
+	IsArray,
 	IsOptional,
 	IsString,
 	IsUUID,
 	Matches,
 	Max,
 	Min,
+	ValidateNested,
 } from 'class-validator';
 
 const time = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -35,7 +38,11 @@ export class BusinessHourDto {
 	@ApiPropertyOptional() @IsOptional() @Matches(time) break_end?: string;
 }
 export class UpdateBusinessHoursDto {
-	@ApiProperty({ type: [BusinessHourDto] }) hours: BusinessHourDto[];
+	@ApiProperty({ type: [BusinessHourDto] })
+	@IsArray()
+	@ValidateNested({ each: true })
+	@Type(() => BusinessHourDto)
+	hours: BusinessHourDto[];
 }
 export class BusinessHourExceptionDto {
 	@ApiProperty() @IsDateString() date: string;
